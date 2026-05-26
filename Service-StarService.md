@@ -45,9 +45,26 @@ Client requests collection by `starId`. Server checks the id is still tracked
 for **that player** and credits the right currency. If the player owns
 `DoubleStars`, the credited amount is doubled (`MonetizationService:GetStarsMultiplier`).
 
+## Enchantments (MoreGems / MoreStars)
+
+`StarService` reads enchantments through
+[`EnchantmentService:GetEquippedPetsMultiplier`](Service-EnchantmentService),
+which aggregates `% / 100` across all currently equipped pets:
+
+| Path | Bonus applied |
+| --- | --- |
+| `Client:CollectStar` (player walks into a `Gems` star) | `finalGemValue *= GetEquippedPetsMultiplier(player, "MoreGems")` |
+| `Client:CollectStar` (player walks into a regular star) | `starEquivalent *= GetEquippedPetsMultiplier(player, "MoreStars")` |
+| `CollectStarServer` (pet picks up a star) | `starEquivalent *= GetEquippedPetsMultiplier(player, "MoreStars")` |
+
+The helper returns `1.0` when no equipped pet carries the enchantment, so the
+path is safe for players who have never used the enchantment system.
+
 ## Related
 
 * [Controller-StarController](Controller-StarController) — renders stars and
   runs proximity checks.
 * [Controller-PetController](Controller-PetController) — pets locally pick up
   stars by forwarding the same collection request.
+* [Service-EnchantmentService](Service-EnchantmentService) — source of the
+  MoreGems / MoreStars multipliers.

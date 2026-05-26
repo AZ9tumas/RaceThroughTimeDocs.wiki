@@ -50,11 +50,22 @@ Models live in `ServerStorage.Assets.PetModels.<PetType>` and are cloned at
 spawn time. The collision group `Pets` is created at first spawn so pets do
 not collide with players or each other.
 
+## Enchantments (Speed bonus)
+
+`SpawnPetModel` and `EquipPet` both read the pet's optional `Enchantments.Speed`
+percentage via [`EnchantmentService:GetPetEnchantmentPercentage`](Service-EnchantmentService)
+and multiply the post-cap `Velocity` by `(1 + Speed%/100)`. The boost
+intentionally bypasses the `Stats.MaxPetSpeed` cap. Pets created before the
+enchantment system have no `Enchantments` field; the helper returns `0` for
+them so behaviour is unchanged.
+
 ## Related
 
 * [Controller-PetController](Controller-PetController) — drives positions,
   facing, and star-collection per render step.
 * [Service-StarService](Service-StarService) — receives the validated pickup
   requests and credits stars.
+* [Service-EnchantmentService](Service-EnchantmentService) — source of the
+  Speed bonus baked into the broadcast `Velocity`.
 * [Service-RebirthService](Service-RebirthService) — may wipe `PetInventory`
   when `KeepPets = false`.
