@@ -123,7 +123,85 @@ hasn't reached the required gate:
 the currently-active step so it can render immediately without waiting for the
 next `ShowStep` push. Returns `{ Complete, Step?, Payload? }`.
 
+## Tutorial integration map
+
+When the tutorial was added, the following services were modified with
+**guarded hook calls** (`notifyTutorial`). All calls are wrapped in `pcall`
+so removing `TutorialService` from the game is safe — every call becomes a
+silent no-op.
+
+### DataService — profile template
+
+A `Tutorial` key was added to the data template:
+
+```lua
+Tutorial = {
+    Step       = 1,
+    Complete   = false,
+    OrbProgress= 0,
+    FuelProgress= 0,
+}
+```
+
+`TutorialService:persist(player)` writes to this key on every step transition
+and counter increment via `DataService:Update(player, "Tutorial", ...)`.
+
+### StarService
+
+| Location | Hook | Purpose |
+| --- | --- | --- |
+| Orb collected | `notifyTutorial("OnOrbCollected", player)` | Drives Step 1 orb counter and completion. |
+| Fuel changed | `notifyTutorial("OnFuelChanged", player, newFuel)` | Drives Step 10 fuel counter and completion, and Step 9 fuel-boost reveal counter. |
+
+### EggService
+
+| Location | Hook | Purpose |
+| --- | --- | --- |
+| Before purchase | `notifyTutorial("IsActionAllowed", player, "Egg")` | Returns `false` before Step 7; purchase is blocked with `"Locked until tutorial"`. |
+| After purchase | `notifyTutorial("OnEggPurchased", player, finalPetEntry)` | Drives Step 7 completion; stores `lastPetName` for Step 8 message. |
+
+### PetService
+
+| Location | Hook | Purpose |
+| --- | --- | --- |
+| Before equip | `notifyTutorial("IsActionAllowed", player, "Equip")` | Returns `false` before Step 8; equip is blocked. |
+| After equip | `notifyTutorial("OnPetEquipped", player, petData)` | Drives Step 8 completion. |
+
+### WorldService
+
+| Location | Hook | Purpose |
+| --- | --- | --- |
+| Player-driven world travel | `notifyTutorial("IsActionAllowed", player, "Travel")` | Always returns `false` during the tutorial (travel is locked until complete). Internal/auto world unlocks bypass this check. |
+
+### TrackService
+
+| Location | Hook | Purpose |
+| --- | --- | --- |
+| After `RequestTrackStart` succeeds | `notifyTutorial("OnRunStarted", player)` | Drives Steps 4 and 11 completion (`RunStart`/`ProximityTrack`). |
+| After `EndTrackRun` | `notifyTutorial("OnRunEnded", player)` | Drives Step 5 completion (`RunEnd`). |
+| After `HandleEarlyWorldUnlock` | `notifyTutorial("OnRunEnded", player)` | Same — early unlock counts as run end. |
+
+### TrackController (client-side)
+
+The controller has four local helpers that mirror server hooks for
+client-driven events:
+
+| Helper | Event |
+| --- | --- |
+| `notifyTutorialRunStarted()` | Called in `OnTrackStarted`. |
+| `notifyTutorialRunEnded()` | Called in `OnTrackEnded` (normal). |
+| `notifyTutorialRunCancelled()` | Called when `trackData.cancelled` is true. |
+| `notifyTutorialOverdriveActivated()` | Called when the `Overdrive` signal fires. |
+
 ## Related
 
-* [Controller-TutorialController](Controller-TutorialController) — renders all tutorial UI.
-* [Service-TrackService](Service-TrackService) — calls `OnRunStarted` / `OnRunEnded`.
+* [Controller-TutorialController](Controller-TutorialController) — client renderer.
+* [Config-TutorialConfig](Config-TutorialConfig) — tunable numbers.
+* [Config-TutorialSteps](Config-TutorialSteps) — step definitions.
+* [Config-TutorialTheme](Config-TutorialTheme) — visual identity.
+* [Service-TrackService](Service-TrackService) — run lifecycle hooks.
+* [Service-EggService](Service-EggService) — egg action lock + hook.
+* [Service-PetService](Service-PetService) — equip action lock + hook.
+* [Service-WorldService](Service-WorldService) — travel action lock.
+* [Service-StarService](Service-StarService) — orb + fuel hooks.
+* [Service-DataService](Service-DataService) — `Tutorial` profile key.

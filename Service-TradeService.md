@@ -55,7 +55,60 @@ mid-trade — the lock-in step is the snapshot point).
 `TradeRequestReceived`, `TradeRequestCancelled`, `TradeStarted`, `TradeEnded`,
 `TradeOfferUpdated`, `TradeLockedIn`, `TradeAccepted`, `TradeCompleted`.
 
+## Policy compliance
+
+Both players are checked against [`PolicyService`](Service-PolicyService)
+before a trade can be requested or accepted:
+
+```lua
+if not PolicyService:IsPaidTradingAllowed(player) then
+    return false, "Trading is not available for your account"
+end
+```
+
+A player whose Roblox account has `IsPaidItemTradingAllowed = false` (or
+`ArePaidRandomItemsRestricted = true`) **cannot** initiate or accept any trade.
+This check is server-side and cannot be bypassed by the client.
+
+## `TradeSession` type
+
+```luau
+export type TradeSession = {
+    Player1:          Player,
+    Player2:          Player,
+    Player1Offers:    { TradeOffer },
+    Player2Offers:    { TradeOffer },
+    Player1LockedIn:  boolean,
+    Player2LockedIn:  boolean,
+    Player1Accepted:  boolean,
+    Player2Accepted:  boolean,
+    CreatedAt:        number,
+}
+
+export type TradeOffer = {
+    PetIndex: number,  -- index in player's PetInventory
+    PetData:  any,     -- deep-copy of pet data for display
+}
+```
+
+When offers change, `ResetAcceptance` clears both `Accepted` flags so neither
+player can skip reviewing updated offers.
+
+## Client signals
+
+| Signal | Payload | Description |
+| --- | --- | --- |
+| `TradeRequestReceived` | `(fromPlayer)` | A trade request arrived. |
+| `TradeRequestCancelled` | `(fromPlayer)` | The request was withdrawn. |
+| `TradeStarted` | `(otherPlayer)` | Trade session opened. |
+| `TradeEnded` | `(reason: string)` | Session closed (any cause). |
+| `TradeOfferUpdated` | `(myOffers, theirOffers)` | Either side changed their offer. |
+| `TradeLockedIn` | `(playerWhoLocked)` | One player locked in. |
+| `TradeAccepted` | `(playerWhoAccepted)` | One player accepted. |
+| `TradeCompleted` | `(receivedPets: {any})` | Trade settled; payload is incoming pets. |
+
 ## Related
 
+* [Service-PolicyService](Service-PolicyService) — trading restriction checks.
 * [Controller-TradeController](Controller-TradeController) — thin client API.
 * [Controller-TradeUIController](Controller-TradeUIController) — UI binding.

@@ -9,6 +9,8 @@
 * [main (server loop)](Bootstrap-main)
 * [KnitClientInit](Bootstrap-KnitClientInit)
 * [InitUI](Bootstrap-InitUI)
+* [CmdrBootstrap](Bootstrap-CmdrBootstrap)
+* [CmdrClient](Bootstrap-CmdrClient)
 
 ### Server Services
 
@@ -24,6 +26,7 @@
 * [MonetizationService](Service-MonetizationService)
 * [NotificationService](Service-NotificationService)
 * [PetService](Service-PetService)
+* [PolicyService](Service-PolicyService)
 * [PotionsService](Service-PotionsService)
 * [RebirthService](Service-RebirthService)
 * [RedeemCodeService](Service-RedeemCodeService)
@@ -35,13 +38,14 @@
 * [TrackService](Service-TrackService)
 * [TrackVFXService](Service-TrackVFXService)
 * [TradeService](Service-TradeService)
-* [TutorialService](Service-TutorialService)
 * [TransitionService](Service-TransitionService)
+* [TutorialService](Service-TutorialService)
 * [WorldService](Service-WorldService)
 
 ### Client Controllers
 
 * [AssetLoaderController](Controller-AssetLoaderController)
+* [BlackScreenTransitionController](Controller-BlackScreenTransitionController)
 * [CurrencyUIController](Controller-CurrencyUIController)
 * [DailyRewardsUIController](Controller-DailyRewardsUIController)
 * [EffectsController](Controller-EffectsController)
@@ -57,6 +61,7 @@
 * [NotificationController](Controller-NotificationController)
 * [PetController](Controller-PetController)
 * [PetModalUIController](Controller-PetModalUIController)
+* [PolicyController](Controller-PolicyController)
 * [PotionsController](Controller-PotionsController)
 * [RebirthUIController](Controller-RebirthUIController)
 * [RewardGainedUIController](Controller-RewardGainedUIController)
@@ -77,3 +82,18 @@
 * [UIFramesController](Controller-UIFramesController)
 * [WorldUIController](Controller-WorldUIController)
 * [WorldUnlockedUIController](Controller-WorldUnlockedUIController)
+
+### Shared Modules
+
+* [VFXObjects (VFXHandler)](Module-VFXObjects)
+* [TrackRunVFXConfig](Module-TrackRunVFXConfig)
+* [DimensionCrackVFX](Module-DimensionCrackVFX)
+* [ThunderVFX](Module-ThunderVFX)
+* [TrailCameraVFX](Module-TrailCameraVFX)
+* [SoundHandler](Module-SoundHandler)
+
+### Configs (ReplicatedStorage)
+
+* [TutorialConfig](Config-TutorialConfig)
+* [TutorialSteps](Config-TutorialSteps)
+* [TutorialTheme](Config-TutorialTheme)
