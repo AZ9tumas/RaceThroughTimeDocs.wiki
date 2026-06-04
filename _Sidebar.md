@@ -35,6 +35,7 @@
 * [TrackService](Service-TrackService)
 * [TrackVFXService](Service-TrackVFXService)
 * [TradeService](Service-TradeService)
+* [TutorialService](Service-TutorialService)
 * [TransitionService](Service-TransitionService)
 * [WorldService](Service-WorldService)
 
@@ -71,6 +72,7 @@
 * [TradeController](Controller-TradeController)
 * [TradeUIController](Controller-TradeUIController)
 * [TransitionController](Controller-TransitionController)
+* [TutorialController](Controller-TutorialController)
 * [UIController](Controller-UIController)
 * [UIFramesController](Controller-UIFramesController)
 * [WorldUIController](Controller-WorldUIController)
